@@ -56,7 +56,7 @@ async function create(userId) {
 async function renew(sessionId) {
   const expiresAt = new Date(Date.now() + EXPIRATION_IN_MILLISECONDS);
 
-  const renewedSessionObjetct = runUpdateQuery(sessionId, expiresAt);
+  const renewedSessionObjetct = await runUpdateQuery(sessionId, expiresAt);
   return renewedSessionObjetct;
 
   async function runUpdateQuery(sessionId, expiresAt) {
