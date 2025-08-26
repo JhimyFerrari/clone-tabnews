@@ -46,7 +46,8 @@ async function create(userId) {
       VALUES
       ($1,$2,$3)
       RETURNING
-      *`,
+      *
+      ;`,
       values: [token, userId, expiresAt],
     });
     return results.rows[0];
@@ -77,11 +78,34 @@ async function renew(sessionId) {
     return results.rows[0];
   }
 }
+async function expiredById(sessionId) {
+  const expiredSessionObject = await runUpdateQuery(sessionId);
+  return expiredSessionObject;
+
+  async function runUpdateQuery(sessionId) {
+    const result = await database.query({
+      text: `
+      UPDATE
+        sessions
+      SET
+        expires_at = expires_at - interval '1 year',
+        updated_at = NOW()
+      WHERE
+        id= $1
+      RETURNING
+        *
+      ;`,
+      values: [sessionId],
+    });
+    return result.rows[0];
+  }
+}
 
 const session = {
   findOneValidByToken,
   create,
   renew,
+  expiredById,
   EXPIRATION_IN_MILLISECONDS,
 };
 
